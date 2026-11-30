@@ -49,4 +49,8 @@ assert.doesNotMatch(await readFile(path.join(root, 'sitemap.xml'), 'utf8'), /tha
 assert.match(await readFile(path.join(root, 'robots.txt'), 'utf8'), /Allow: \//);
 const preloads = [...html.matchAll(/<link\b[^>]*>/g)].filter(([tag]) => tag.includes('rel="preload"') && tag.includes('as="image"'));
 assert.equal(preloads.length, 1, 'Only the hero image should be preloaded');
+assert.ok(preloads[0][0].includes('homepage-interactive-system-wide-connected-clean.webp'));
+const inlineStyles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)];
+assert.ok(inlineStyles.some(([, css]) => css.includes('.system-hero')), 'Inline the homepage styles for first paint');
+assert.doesNotMatch(html, /<link\b[^>]*rel="stylesheet"/);
 console.log(`Static export verified: ${checked} page asset references, original project plates, outline pairs, English interface and contact form.`);

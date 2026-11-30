@@ -244,19 +244,14 @@ export default function Home() {
 
   useEffect(() => {
     const elements = document.querySelectorAll<HTMLElement>("[data-reveal]");
-    if (!("IntersectionObserver" in window)) {
-      elements.forEach((element) => element.classList.add("is-visible"));
-      return;
-    }
+    if (!("IntersectionObserver" in window)) return;
 
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.14, rootMargin: "0px 0px -8% 0px" });
+      for (const entry of entries) {
+        entry.target.classList.toggle("reveal-pending", !entry.isIntersecting);
+        if (entry.isIntersecting) observer.unobserve(entry.target);
+      }
+    });
 
     elements.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
@@ -296,7 +291,7 @@ export default function Home() {
         <p className="system-kicker">{t.heroKicker}</p>
         <figure className="hero-visual">
           <Image
-            src="/images/homepage-interactive-system-wide-connected-clean.png"
+            src="/images/homepage-interactive-system-wide-connected-clean.webp"
             alt={t.heroHardwareAlt}
             fill
             priority

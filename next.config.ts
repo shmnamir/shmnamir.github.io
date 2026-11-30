@@ -3,6 +3,6 @@ const config: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
-  experimental: { cpus: 2 },
+  experimental: { cpus: 2, inlineCss: true },
 };
 export default config;
