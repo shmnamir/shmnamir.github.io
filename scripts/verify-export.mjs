@@ -48,8 +48,14 @@ assert.match(html, /<link rel="canonical" href="https:\/\/www\.amirshamani\.com\
 assert.doesNotMatch(await readFile(path.join(root, 'sitemap.xml'), 'utf8'), /thank-you/);
 assert.match(await readFile(path.join(root, 'robots.txt'), 'utf8'), /Allow: \//);
 const preloads = [...html.matchAll(/<link\b[^>]*>/g)].filter(([tag]) => tag.includes('rel="preload"') && tag.includes('as="image"'));
-assert.equal(preloads.length, 1, 'Only the hero image should be preloaded');
-assert.ok(preloads[0][0].includes('homepage-interactive-system-wide-connected-clean.webp'));
+assert.ok(preloads.every(([tag]) => !tag.includes('homepage-interactive-system-wide-connected-clean.webp')), 'Do not preload the fallback alongside the AVIF hero');
+for (const width of [768, 1672]) {
+  const hero = `/images/homepage-system-${width}.avif`;
+  assert.ok(html.includes(`srcSet="${hero}"`));
+  await stat(path.join(root, hero));
+}
+for (const [, id] of youtubeGallery.matchAll(/id: "([\w-]{11})"/g)) await stat(path.join(root, 'videos', id + '.webp'));
+assert.doesNotMatch(html, /src="https:\/\/i\.ytimg\.com/);
 const inlineStyles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)];
 assert.ok(inlineStyles.some(([, css]) => css.includes('.system-hero')), 'Inline the homepage styles for first paint');
 assert.doesNotMatch(html, /<link\b[^>]*rel="stylesheet"/);

@@ -5,64 +5,24 @@ import { LineArrow } from "./line-arrow";
 import { trackEvent } from "./analytics";
 
 const videos = [
-  "UcIaaAsZbNQ",
-  "kBtZKAc581c",
-  "PYp8ftdC-Lw",
-  "Hq1kjCIE1tE",
-  "cnT-m4wspdY",
-  "62fUfbJKM_A",
-  "3052bnP1KhQ",
-  "TYdYxblhzgE",
-  "NsTqQDEzM1c",
-  "Up19Bxxa5_8",
-  "VDTZhVueCCQ",
+  { id: "UcIaaAsZbNQ", title: "Kinetic Human-computer Interactive Sculpture - In refuting stillness" },
+  { id: "kBtZKAc581c", title: "CS50py final project 2025" },
+  { id: "PYp8ftdC-Lw", title: "cs50x Emotion final project - Amir Shamani" },
+  { id: "Hq1kjCIE1tE", title: "PANTOGRAPH STRUCTURES WORKSHOP – TEHRAN" },
+  { id: "cnT-m4wspdY", title: "From Design to Construction of Pantograph Structures workshop" },
+  { id: "62fUfbJKM_A", title: "iARTech Workshop preparation  Demo" },
+  { id: "3052bnP1KhQ", title: "SCISSOR LIKE STRUCTURES WORKSHOP trailer1" },
+  { id: "TYdYxblhzgE", title: "SCISSOR  LIKE STRUCTURES WORKSHOP – MASHHAD (part2)" },
+  { id: "NsTqQDEzM1c", title: "Reciprocal Structures Workshop Introduction" },
+  { id: "Up19Bxxa5_8", title: "Technological Structures in Architecture" },
+  { id: "VDTZhVueCCQ", title: "PANTOGRAPH STRUCTURES WORKSHOP – TEHRAN Trailer2" },
 ] as const;
-
-const fallbackTitles: Record<string, string> = {
-  VDTZhVueCCQ: "PANTOGRAPH STRUCTURES WORKSHOP – TEHRAN Trailer2",
-};
 
 export function YouTubeGallery() {
   const [expanded, setExpanded] = useState(false);
-  const [titles, setTitles] = useState<Record<string, string>>(fallbackTitles);
   const fifthCard = useRef<HTMLElement>(null);
   const visibleVideos = expanded ? videos : videos.slice(0, 4);
   const hiddenVideoCount = Math.max(0, videos.length - 4);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function getOfficialTitle(id: string) {
-      const videoUrl = `https://www.youtube.com/watch?v=${id}`;
-      const endpoints = [
-        `https://www.youtube.com/oembed?url=${encodeURIComponent(videoUrl)}&format=json`,
-        `https://noembed.com/embed?url=${encodeURIComponent(videoUrl)}`,
-      ];
-
-      for (const endpoint of endpoints) {
-        try {
-          const response = await fetch(endpoint, { signal: controller.signal });
-          if (!response.ok) continue;
-          const metadata = await response.json() as { title?: unknown };
-          if (typeof metadata.title === "string" && metadata.title.trim()) return metadata.title.trim();
-        } catch {
-          if (controller.signal.aborted) return null;
-        }
-      }
-      return null;
-    }
-
-    Promise.all(videos.map(async (id) => [id, await getOfficialTitle(id)] as const)).then((results) => {
-      if (controller.signal.aborted) return;
-      const nextTitles: Record<string, string> = {};
-      results.forEach(([id, title]) => {
-        if (title) nextTitles[id] = title;
-      });
-      setTitles((currentTitles) => ({ ...currentTitles, ...nextTitles }));
-    });
-
-    return () => controller.abort();
-  }, []);
 
   useEffect(() => {
     if (!expanded) return;
@@ -78,9 +38,8 @@ export function YouTubeGallery() {
   return (
     <>
     <div className="video-grid" aria-label="Selected YouTube videos" aria-live="polite">
-      {visibleVideos.map((id, index) => {
+      {visibleVideos.map(({ id, title }, index) => {
         const number = String(index + 1).padStart(2, "0");
-        const title = titles[id] ?? `Video ${number}`;
         const youtubeUrl = `https://youtu.be/${id}`;
 
         return (
@@ -95,7 +54,7 @@ export function YouTubeGallery() {
                 onClick={() => trackEvent("youtube_click", { video_id: id, video_title: title, link_location: "thumbnail" })}
               >
                 <img
-                  src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+                  src={`/videos/${id}.webp`}
                   alt=""
                   loading="lazy"
                   width="480"

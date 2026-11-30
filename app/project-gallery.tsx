@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { trackEvent } from "./analytics";
 
@@ -39,10 +39,7 @@ function ProjectCard({ project: p, firstNew }: { project: Project; firstNew: boo
   const [preview, setPreview] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
-  const photoRef = useRef<HTMLImageElement | null>(null);
-  useEffect(() => {
-    if (photoRef.current?.complete && photoRef.current.naturalWidth > 0) setLoaded(true);
-  }, [p.image]);
+  const [photoRequested, setPhotoRequested] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
   const detail = evidence[p.number];
   const [width,height] = dimensions[p.number] ?? ({ "04.1":[670,553], "04.2":[639,1080], "04.3":[675,599] } as Record<string, [number,number]>)[p.number];
@@ -57,15 +54,15 @@ function ProjectCard({ project: p, firstNew }: { project: Project; firstNew: boo
     setOpen(true);
   };
   return <article className="gallery-card" id={`project-${p.number}`} data-first-new={firstNew || undefined}>
-    <button type="button" className={`gallery-image ${loaded ? "photo-ready" : ""} ${preview ? "preview-on" : ""}`} aria-label={`Open project: ${p.title.en}`} onClick={e => openProject(e.currentTarget)}>
-      <img className="outline-layer" src={outline} alt="" width={width} height={height} loading="lazy" />
-      <img ref={photoRef} className="photo-layer" src={p.image} alt={p.alt.en} width={width} height={height} loading="lazy" decoding="async" onLoad={() => setLoaded(true)} />
+    <button type="button" className={`gallery-image ${loaded ? "photo-ready" : ""} ${preview ? "preview-on" : ""}`} onPointerEnter={e => { if (e.pointerType === "mouse") setPhotoRequested(true); }} onFocus={() => setPhotoRequested(true)} aria-label={`Open project: ${p.title.en}`} onClick={e => openProject(e.currentTarget)}>
+      <img className="outline-layer" src={outline.replace("/projects/", "/projects/cards/")} alt="" onError={e => { if (e.currentTarget.getAttribute("src") !== outline) e.currentTarget.src = outline; }} width={width} height={height} loading="lazy" />
+      {(photoRequested || preview) && <img className="photo-layer" src={p.image} alt={p.alt.en} width={width} height={height} decoding="async" onLoad={() => setLoaded(true)} />}
       <span className="gallery-number" aria-hidden="true">{p.number}</span>
     </button>
     <div className="gallery-caption"><span>{p.category.en}</span><bdi>{p.year}</bdi></div>
-    <h3><button type="button" onClick={e => openProject(e.currentTarget)} onFocus={() => setPreview(true)} onBlur={() => setPreview(false)}>{p.title.en}</button></h3>
+    <h3><button type="button" onClick={e => openProject(e.currentTarget)} onFocus={() => { setPhotoRequested(true); setPreview(true); }} onBlur={() => setPreview(false)}>{p.title.en}</button></h3>
     <p>{p.description.en}</p>
-    <button type="button" className="preview-toggle" aria-pressed={preview} onClick={() => setPreview(v => !v)}>{preview ? "Show outline" : "Preview"}</button>
+    <button type="button" className="preview-toggle" aria-pressed={preview} onClick={() => { setPhotoRequested(true); setPreview(v => !v); }}>{preview ? "Show outline" : "Preview"}</button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="project-dialog" dir="ltr" showCloseButton={false} onCloseAutoFocus={e => { e.preventDefault(); opener.current?.focus({ preventScroll: true }); }}>
         <DialogClose className="detail-close">Close ×</DialogClose>

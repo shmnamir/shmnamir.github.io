@@ -280,6 +280,8 @@ export default function Home() {
 
   return (
     <main className="portfolio" dir="ltr">
+      <link rel="preload" as="image" type="image/avif" media="(max-width: 700px)" href="/images/homepage-system-768.avif" fetchPriority="high" />
+      <link rel="preload" as="image" type="image/avif" media="(width > 700px)" href="/images/homepage-system-1672.avif" fetchPriority="high" />
       <header className="site-header">
         <a className="wordmark" href="#top" aria-label="Amir Shamani, home">AMIR SHAMANI</a>
         <nav className="main-nav" aria-label="Main navigation">
@@ -290,15 +292,12 @@ export default function Home() {
       <section className="system-hero" id="top">
         <p className="system-kicker">{t.heroKicker}</p>
         <figure className="hero-visual">
-          <Image
-            src="/images/homepage-interactive-system-wide-connected-clean.webp"
-            alt={t.heroHardwareAlt}
-            fill
-            priority
-            unoptimized
-            sizes="100vw"
-            style={{ objectFit: "contain", objectPosition: "center" }}
-          />
+          <picture>
+            <source type="image/avif" media="(max-width: 700px)" srcSet="/images/homepage-system-768.avif" />
+            <source type="image/avif" srcSet="/images/homepage-system-1672.avif" />
+            <img src="/images/homepage-interactive-system-wide-connected-clean.webp"
+              width={1672} height={941} alt={t.heroHardwareAlt} fetchPriority="high" />
+          </picture>
         </figure>
         <div className="axis axis-x" aria-hidden="true" /><div className="axis axis-y" aria-hidden="true" />
         <span className="hero-system-note" aria-hidden="true">SYSTEM / 01 — INPUT → LOGIC → RESPONSE</span>
