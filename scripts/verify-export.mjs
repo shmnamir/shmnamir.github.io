@@ -60,7 +60,7 @@ const inlineStyles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)];
 assert.ok(inlineStyles.some(([, css]) => css.includes('.system-hero')), 'Inline the homepage styles for first paint');
 assert.doesNotMatch(html, /<link\b[^>]*rel="stylesheet"/);
 // Hover and touch must have a usable static preview even before hydration.
-const covers = [...html.matchAll(/data-cover="(\/projects\/[\w-]+\.webp)"/g)];
+const covers = [...html.matchAll(/<button\b[^>]*\bdata-cover="(\/projects\/[\w-]+\.webp)"/g)];
 assert.ok(covers.length > 0, 'Expected gallery covers in the initial document');
 assert.equal((html.match(/class="photo-layer"/g) ?? []).length, covers.length);
 const previews = await readFile('app/gallery-previews.css', 'utf8');
