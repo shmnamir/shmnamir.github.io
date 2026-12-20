@@ -791,3 +791,9 @@ footer { padding: 30px var(--page-pad); font-size: 12px; }
   border-bottom: 1px solid currentColor;
   padding-bottom: 4px;
 }
+
+/* Reveal the project under a finger without interrupting native scrolling. */
+@media (hover: none) and (pointer: coarse) {
+  .gallery-card.touch-preview .photo-layer { opacity: 1; }
+  .gallery-tap { display: none; }
+}
