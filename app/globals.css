@@ -544,6 +544,8 @@ footer { padding: 30px var(--page-pad); font-size: 12px; }
 .gallery-grid:focus-visible { outline:2px solid var(--ink); outline-offset:4px; }
 .gallery-scroll-hint { display:none; }
 .gallery-card { min-width:0; align-self:start; animation:gallery-enter 300ms ease both; }
+.gallery-frame { position:relative; }
+.gallery-tap, .view-project { display:none; }
 .gallery-image { position:relative; display:block; width:100%; aspect-ratio:4/3; padding:0; border:1px solid var(--gallery-line); background:white; cursor:pointer; overflow:hidden; }
 .gallery-image .outline-layer, .gallery-image .photo-layer {
   position:absolute; inset:clamp(16px,2vw,28px); pointer-events:none;
@@ -554,9 +556,10 @@ footer { padding: 30px var(--page-pad); font-size: 12px; }
 .gallery-image img[data-loaded] { opacity:1; background:white; }
 .gallery-image .outline-layer { background-image:var(--drawing); }
 .gallery-image .photo-layer { background-image:var(--photo); opacity:0; }
-.gallery-image:focus-visible .photo-layer,
-.gallery-card:has(h3 button:focus-visible, .preview-toggle input:checked) .photo-layer { opacity:1; }
-@media (any-hover:hover) {
+.preview-switch:checked ~ .gallery-frame .photo-layer,
+.gallery-image:focus-visible .photo-layer { opacity:1; }
+.gallery-card:has(h3 button:focus-visible) .photo-layer { opacity:1; }
+@media (hover:hover) and (pointer:fine) {
   .gallery-image:hover .photo-layer { opacity:1; }
 }
 .gallery-number { position:absolute; inset-block-start:8px; inset-inline-start:10px; color:#666; font: .75rem ui-monospace,monospace; background:white; }
@@ -565,12 +568,22 @@ footer { padding: 30px var(--page-pad); font-size: 12px; }
 .gallery-card h3 { font-size:clamp(1.375rem,2vw,2rem); line-height:1.25; margin:10px 0 14px; font-weight:400; }
 .gallery-card h3 button { color:inherit; text-align:start; background:none; border:0; padding:0; cursor:pointer; }
 .gallery-card > p { font-size:1rem; line-height:1.75; color:#505050; margin:0 0 20px; }
-.preview-toggle,.show-more,.detail-close { border:1px solid #aaa; background:#fff; color:#111; padding:10px 16px; min-height:44px; font-size:.875rem; cursor:pointer; }
+.preview-toggle,.view-project,.show-more,.detail-close { border:1px solid #aaa; background:#fff; color:#111; padding:10px 16px; min-height:44px; font-size:.875rem; cursor:pointer; }
 .preview-toggle { position:relative; display:inline-flex; align-items:center; }
-.preview-toggle input:not(:checked) ~ span:last-child,
-.preview-toggle input:checked + span { display:none; }
-.preview-toggle:has(input:focus-visible) { outline:2px solid #111; outline-offset:5px; }
-.preview-toggle:has(input:checked),.show-more:hover,.detail-close:hover { background:#111; color:white; }
+.preview-switch:not(:checked) ~ .preview-toggle span:last-child,
+.preview-switch:checked ~ .preview-toggle span:first-child,
+.preview-switch:not(:checked) ~ .gallery-frame .gallery-tap span:last-child,
+.preview-switch:checked ~ .gallery-frame .gallery-tap span:first-child { display:none; }
+.preview-switch:focus-visible ~ .preview-toggle { outline:2px solid #111; outline-offset:5px; }
+.preview-switch:checked ~ .preview-toggle,.show-more:hover,.detail-close:hover { background:#111; color:white; }
+/* Native labels work even before hydration. Leave swipes and pinch zoom to the browser. */
+@media (hover:none), (pointer:coarse) {
+  .gallery-tap { position:absolute; inset:0; display:block; cursor:pointer; touch-action:manipulation; }
+  .gallery-tap span { position:absolute; top:5px; right:6px; padding:2px 5px; color:#444; background:#fff; font-size:.75rem; line-height:1.35; }
+  .preview-switch:focus-visible ~ .gallery-frame { outline:2px solid #111; outline-offset:4px; }
+  .preview-toggle { display:none; }
+  .view-project { display:inline-flex; align-items:center; gap:12px; }
+}
 .show-more { display:flex; gap:32px; align-items:center; margin:40px auto 0; }
 .gallery-card button:focus-visible,.show-more:focus-visible,.project-dialog a:focus-visible,.detail-close:focus-visible { outline:2px solid #111; outline-offset:5px; }
 .project-dialog { display:block; width:min(1000px,calc(100vw - 32px)); max-width:1000px!important; max-height:90dvh; overflow:auto; padding:clamp(20px,4vw,56px); border-radius:0; background:white; color:#111; box-shadow:none; font-family:Arial,Tahoma,sans-serif; }

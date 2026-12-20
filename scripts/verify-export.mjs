@@ -63,6 +63,13 @@ assert.doesNotMatch(html, /<link\b[^>]*rel="stylesheet"/);
 const covers = [...html.matchAll(/<button\b[^>]*\bdata-cover="(\/projects\/[\w-]+\.webp)"/g)];
 assert.ok(covers.length > 0, 'Expected gallery covers in the initial document');
 assert.equal((html.match(/class="photo-layer"/g) ?? []).length, covers.length);
+const switches = [...html.matchAll(/<input\b[^>]*\bid="(preview-[\d.]+)"/g)].map(m => m[1]);
+assert.equal(new Set(switches).size, covers.length, 'One unique preview switch per project');
+for (const id of switches) {
+  assert.ok(html.includes(`class="gallery-tap" for="${id}"`), 'Missing image tap target: ' + id);
+  assert.ok(html.includes(`class="preview-toggle" for="${id}"`), 'Missing desktop preview label: ' + id);
+}
+assert.equal((html.match(/class="view-project"/g) ?? []).length, covers.length);
 const previews = await readFile('app/gallery-previews.css', 'utf8');
 for (const [, cover] of covers) {
   assert.ok(html.includes('src="' + cover + '"'), 'Missing photo layer for ' + cover);
