@@ -35,11 +35,13 @@ const evidence: Record<string, { role: Text; credit: Text; pages: number[]; kind
   "10": { role: text("Individual role not specified in the supplied portfolio", "نقش فردی در پورتفولیوی ارائه‌شده مشخص نشده است"), credit: text("Workshop with Dr Yaser Shabazi and Mohammad Karim Touri at the International Congress of Civil Engineering, Architecture and Urban Development. Year not specified in the supplied portfolio.", "کارگاه با دکتر یاسر شهبازی و محمد کریم توری در کنگره بین‌المللی عمران، معماری و توسعه شهری. سال در پورتفولیوی ارائه‌شده مشخص نشده است."), pages: [41], kind: text("Workshop photograph", "عکس کارگاه") },
 };
 
+// The ref covers images already in cache when React attaches the event handlers.
+function showLoadedImage(image: HTMLImageElement | null) {
+  if (image?.complete && image.naturalWidth > 0) image.dataset.loaded = "true";
+}
+
 function ProjectCard({ project: p, firstNew }: { project: Project; firstNew: boolean }) {
-  const [preview, setPreview] = useState(false);
-  const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
-  const [photoRequested, setPhotoRequested] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
   const detail = evidence[p.number];
   const [width,height] = dimensions[p.number] ?? ({ "04.1":[670,553], "04.2":[639,1080], "04.3":[675,599] } as Record<string, [number,number]>)[p.number];
@@ -54,15 +56,31 @@ function ProjectCard({ project: p, firstNew }: { project: Project; firstNew: boo
     setOpen(true);
   };
   return <article className="gallery-card" id={`project-${p.number}`} data-first-new={firstNew || undefined}>
-    <button type="button" className={`gallery-image ${loaded ? "photo-ready" : ""} ${preview ? "preview-on" : ""}`} onPointerEnter={e => { if (e.pointerType === "mouse") setPhotoRequested(true); }} onFocus={() => setPhotoRequested(true)} aria-label={`Open project: ${p.title.en}`} onClick={e => openProject(e.currentTarget)}>
-      <img className="outline-layer" src={outline.replace("/projects/", "/projects/cards/")} alt="" onError={e => { if (e.currentTarget.getAttribute("src") !== outline) e.currentTarget.src = outline; }} width={width} height={height} loading="lazy" />
-      {(photoRequested || preview) && <img className="photo-layer" src={p.image} alt={p.alt.en} width={width} height={height} decoding="async" onLoad={() => setLoaded(true)} />}
+    <button type="button" className="gallery-image" data-cover={p.image}
+      aria-label={`Open project: ${p.title.en}`} onClick={e => openProject(e.currentTarget)}>
+      {/* Both layers are in the static page. The embedded artwork remains visible on slow connections. */}
+      <span className="outline-layer">
+        <img src={outline.replace("/projects/", "/projects/cards/")} alt=""
+          width={width} height={height} loading="lazy" decoding="async" ref={showLoadedImage}
+          onLoad={e => showLoadedImage(e.currentTarget)}
+          onError={e => {
+            const image = e.currentTarget;
+            if (image.getAttribute("src") !== outline) image.src = outline;
+          }} />
+      </span>
+      <span className="photo-layer">
+        <img src={p.image} alt="" width={width} height={height} loading="lazy" fetchPriority="low"
+          decoding="async" ref={showLoadedImage} onLoad={e => showLoadedImage(e.currentTarget)} />
+      </span>
       <span className="gallery-number" aria-hidden="true">{p.number}</span>
     </button>
     <div className="gallery-caption"><span>{p.category.en}</span><bdi>{p.year}</bdi></div>
-    <h3><button type="button" onClick={e => openProject(e.currentTarget)} onFocus={() => { setPhotoRequested(true); setPreview(true); }} onBlur={() => setPreview(false)}>{p.title.en}</button></h3>
+    <h3><button type="button" onClick={e => openProject(e.currentTarget)}>{p.title.en}</button></h3>
     <p>{p.description.en}</p>
-    <button type="button" className="preview-toggle" aria-pressed={preview} onClick={() => { setPhotoRequested(true); setPreview(v => !v); }}>{preview ? "Show outline" : "Preview"}</button>
+    <label className="preview-toggle">
+      <input type="checkbox" className="sr-only" aria-label={`Preview ${p.title.en}`} />
+      <span>Preview</span><span>Show outline</span>
+    </label>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="project-dialog" dir="ltr" showCloseButton={false} onCloseAutoFocus={e => { e.preventDefault(); opener.current?.focus({ preventScroll: true }); }}>
         <DialogClose className="detail-close">Close ×</DialogClose>

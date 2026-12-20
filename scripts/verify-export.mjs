@@ -59,4 +59,15 @@ assert.doesNotMatch(html, /src="https:\/\/i\.ytimg\.com/);
 const inlineStyles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)];
 assert.ok(inlineStyles.some(([, css]) => css.includes('.system-hero')), 'Inline the homepage styles for first paint');
 assert.doesNotMatch(html, /<link\b[^>]*rel="stylesheet"/);
+// Hover and touch must have a usable static preview even before hydration.
+const covers = [...html.matchAll(/data-cover="(\/projects\/[\w-]+\.webp)"/g)];
+assert.ok(covers.length > 0, 'Expected gallery covers in the initial document');
+assert.equal((html.match(/class="photo-layer"/g) ?? []).length, covers.length);
+const previews = await readFile('app/gallery-previews.css', 'utf8');
+for (const [, cover] of covers) {
+  assert.ok(html.includes('src="' + cover + '"'), 'Missing photo layer for ' + cover);
+  assert.ok(previews.includes('data-cover="' + cover + '"'), 'Missing inline previews for ' + cover);
+}
+assert.ok(inlineStyles.some(([, css]) => css.includes('--drawing:') && css.includes('--photo:')),
+  'Inline both gallery fallbacks for slow connections');
 console.log(`Static export verified: ${checked} page asset references, original project plates, outline pairs, English interface and contact form.`);
