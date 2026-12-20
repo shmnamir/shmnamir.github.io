@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { trackEvent } from "./analytics";
 
@@ -77,9 +77,6 @@ function ProjectCard({ project: p, firstNew }: { project: Project; firstNew: boo
         </span>
         <span className="gallery-number" aria-hidden="true">{p.number}</span>
       </button>
-      <label className="gallery-tap" htmlFor={previewId}>
-        <span>Tap to preview</span><span>Show outline</span>
-      </label>
     </div>
     <div className="gallery-caption"><span>{p.category.en}</span><bdi>{p.year}</bdi></div>
     <h3><button type="button" onClick={e => openProject(e.currentTarget)}>{p.title.en}</button></h3>
@@ -103,6 +100,43 @@ function ProjectCard({ project: p, firstNew }: { project: Project; firstNew: boo
 }
 
 export function ProjectGallery({ projects, groups, labels, notes }: { projects: Project[]; groups: {id: Group; figure: string}[]; labels: Record<Group,string>; notes: Record<Group,string> }) {
+  useEffect(() => {
+    let point: { x: number; y: number } | null = null;
+    let active: Element | null = null;
+    const update = () => {
+      const card = point
+        ? document.elementFromPoint(point.x, point.y)?.closest(".project-index .gallery-card")
+        : null;
+      if (card === active) return;
+      active?.classList.remove("touch-preview");
+      active = card ?? null;
+      active?.classList.add("touch-preview");
+    };
+    const move = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!touch) return;
+      point = { x: touch.clientX, y: touch.clientY };
+      update();
+    };
+    const end = (event: TouchEvent) => {
+      if (event.touches.length) return move(event);
+      point = null;
+      update();
+    };
+    document.addEventListener("touchstart", move, { passive: true });
+    document.addEventListener("touchmove", move, { passive: true });
+    document.addEventListener("touchend", end, { passive: true });
+    document.addEventListener("touchcancel", end, { passive: true });
+    document.addEventListener("scroll", update, true);
+    return () => {
+      document.removeEventListener("touchstart", move);
+      document.removeEventListener("touchmove", move);
+      document.removeEventListener("touchend", end);
+      document.removeEventListener("touchcancel", end);
+      document.removeEventListener("scroll", update, true);
+      active?.classList.remove("touch-preview");
+    };
+  }, []);
   const [expanded, setExpanded] = useState<Partial<Record<Group,boolean>>>({});
   const [announcement, setAnnouncement] = useState("");
   const all = [...projects.filter(p => p.number !== "04"), ...toyProjects, ...additions];
